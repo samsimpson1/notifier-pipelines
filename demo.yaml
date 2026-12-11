@@ -1,0 +1,29 @@
+resources:
+  - name: demo
+    type: git
+    check_every: 20m0s
+    source:
+      uri: https://github.com/samsimpson1/notifier-demo.git
+      branch: ((branch))
+jobs:
+  - name: demo
+    plan:
+      - get: demo
+        trigger: true
+      - task: run
+        config:
+          platform: linux
+          image_resource:
+            type: registry-image
+            source:
+              repository: alpine
+              tag: "3.24"
+          inputs:
+            - name: demo
+          run:
+            path: sh
+            args:
+              - "-c"
+              - |
+                echo "running pipeline!"
+                cat demo/hello.txt
